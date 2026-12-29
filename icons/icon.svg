@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgBase" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#1a0b2e"/>
+      <stop offset="60%" stop-color="#0d0b14"/>
+      <stop offset="100%" stop-color="#08080a"/>
+    </radialGradient>
+    <radialGradient id="meshPink" cx="25%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#ff2d55" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ff2d55" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="meshViolet" cx="80%" cy="30%" r="55%">
+      <stop offset="0%" stop-color="#7b2ff7" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#7b2ff7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="meshCyan" cx="70%" cy="82%" r="55%">
+      <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="meshOrange" cx="20%" cy="80%" r="50%">
+      <stop offset="0%" stop-color="#ff6a3d" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#ff6a3d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="noteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#ffe4ee"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgBase)"/>
+  <rect width="512" height="512" rx="112" fill="url(#meshPink)"/>
+  <rect width="512" height="512" rx="112" fill="url(#meshViolet)"/>
+  <rect width="512" height="512" rx="112" fill="url(#meshCyan)"/>
+  <rect width="512" height="512" rx="112" fill="url(#meshOrange)"/>
+  <circle cx="256" cy="256" r="172" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"/>
+  <g filter="url(#glow)" fill="url(#noteGrad)">
+    <path d="M332 138l-112 22c-10 2-18 11-18 22v126c-8-4-18-6-29-4-25 4-42 23-39 42s25 31 50 27c23-4 39-20 39-38V218l92-18v88c-8-4-18-6-29-4-25 4-42 23-39 42s25 31 50 27c23-4 39-20 39-38V154c0-11-10-19-20-16z"/>
+  </g>
+</svg>

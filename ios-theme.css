@@ -1,0 +1,466 @@
+/* =====================================================================
+   OSMANOV LYRICS — iOS LIQUID GLASS EDITION
+   Reversible overlay theme (backup: backups/pre-ios-studio/)
+   ===================================================================== */
+
+:root {
+  --accent: #fa2d48;
+  --accent-soft: rgba(250, 45, 72, 0.22);
+  --ios-glass: rgba(28, 28, 34, 0.56);
+  --ios-glass-strong: rgba(22, 22, 28, 0.78);
+  --ios-specular: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --ios-shadow: 0 20px 50px rgba(0, 0, 0, 0.44);
+  --sidebar-w: 252px;
+  --inspector-w: 328px;
+}
+
+/* Soft luminous Apple Music ambient depth */
+.bg-overlay {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(250, 45, 72, 0.12), transparent 46%),
+    radial-gradient(circle at 80% 80%, rgba(120, 70, 255, 0.10), transparent 50%),
+    radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.20), rgba(0, 0, 0, 0.58));
+}
+
+/* Floating detached iPadOS / iOS Liquid Glass sidebar capsule */
+.app-shell {
+  padding: 12px;
+  gap: 12px;
+  grid-template-columns: var(--sidebar-w) 1fr var(--inspector-w);
+}
+
+body.inspector-closed .app-shell {
+  grid-template-columns: var(--sidebar-w) 1fr 0px;
+  gap: 12px;
+}
+
+body.panel-hidden .app-shell {
+  padding: 0;
+  gap: 0;
+  grid-template-columns: 0px 1fr 0px;
+}
+
+.sidebar {
+  background: var(--ios-glass);
+  backdrop-filter: saturate(190%) blur(34px);
+  -webkit-backdrop-filter: saturate(190%) blur(34px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 26px;
+  box-shadow: var(--ios-shadow), var(--ios-specular);
+  padding: 20px 14px 14px;
+}
+
+body.panel-hidden .sidebar {
+  border: none;
+  box-shadow: none;
+}
+
+.brand-row img {
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(250, 45, 72, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.brand-title {
+  font-size: 15.5px;
+  letter-spacing: -0.35px;
+}
+
+.nav-btn {
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  transition: transform 0.2s var(--ease-apple), background 0.2s ease, color 0.2s ease;
+}
+
+.nav-btn:active {
+  transform: scale(0.97);
+}
+
+.nav-btn.active {
+  background: linear-gradient(135deg, rgba(250, 45, 72, 0.32), rgba(250, 45, 72, 0.16));
+  border-color: rgba(255, 110, 130, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 20px rgba(250, 45, 72, 0.18);
+}
+
+.server-card {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: var(--ios-specular);
+}
+
+/* Floating detached right Studio Inspector capsule */
+.inspector {
+  background: var(--ios-glass);
+  backdrop-filter: saturate(190%) blur(34px);
+  -webkit-backdrop-filter: saturate(190%) blur(34px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 26px;
+  box-shadow: var(--ios-shadow), var(--ios-specular);
+  padding: 18px 14px 18px;
+}
+
+body.inspector-closed .inspector,
+body.panel-hidden .inspector {
+  border: none;
+  box-shadow: none;
+}
+
+.inspector-section {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.studio-btn {
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.studio-btn:active {
+  transform: scale(0.96);
+}
+
+.studio-btn.primary {
+  background: linear-gradient(135deg, rgba(250, 45, 72, 0.36), rgba(250, 45, 72, 0.20));
+  border-color: rgba(255, 110, 130, 0.42);
+}
+
+.studio-field select,
+.studio-field input[type="text"] {
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Floating iOS Capsule Top Bar */
+.topbar {
+  top: calc(10px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+}
+
+.chip-btn {
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: rgba(30, 30, 38, 0.54);
+  backdrop-filter: saturate(185%) blur(24px);
+  -webkit-backdrop-filter: saturate(185%) blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), var(--ios-specular);
+}
+
+.chip-btn:active {
+  transform: scale(0.95);
+}
+
+/* iOS Music Now Playing Art & Controls */
+.disk-container {
+  border-radius: 28px;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.56),
+              0 0 0 1px rgba(255, 255, 255, 0.16),
+              inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transform: scale(0.96);
+  transition: transform 0.55s var(--ease-apple), box-shadow 0.55s var(--ease-apple);
+}
+
+.disk-container.playing {
+  transform: scale(1);
+  box-shadow: 0 38px 88px rgba(0, 0, 0, 0.66),
+              0 0 0 1px rgba(255, 255, 255, 0.20),
+              0 0 70px rgba(250, 45, 72, 0.18);
+}
+
+.cover-art {
+  border-radius: 28px;
+}
+
+.track-title {
+  font-size: 24px;
+  letter-spacing: -0.45px;
+}
+
+.track-artist {
+  font-size: 16px;
+  opacity: 0.72;
+}
+
+.mini-badge {
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.progress-bar {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.progress-bar::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.btn-icon.play-main {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 #fff;
+}
+
+/* iOS Apple Music Lyrics Focus */
+.lyric-line {
+  letter-spacing: -0.9px;
+  line-height: 1.22;
+}
+
+.lyrics-container.anim-apple .lyric-line.active {
+  transform: translate3d(0, 0, 0) scale(1.045) !important;
+}
+
+/* iOS Squircle Library Cards */
+.lib-card {
+  border-radius: 22px;
+  background: rgba(28, 28, 36, 0.56);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32), var(--ios-specular);
+}
+
+.lib-card-cover-wrap {
+  border-radius: 16px;
+}
+
+.lib-action-btn {
+  border-radius: 11px;
+}
+
+.search-box {
+  border-radius: 16px;
+  background: rgba(28, 28, 36, 0.62);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--ios-specular);
+}
+
+/* iOS Floating Mini-Player Capsule */
+.mini-player {
+  border-radius: 24px;
+  background: rgba(28, 28, 36, 0.76);
+  backdrop-filter: saturate(190%) blur(30px);
+  -webkit-backdrop-filter: saturate(190%) blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.50), var(--ios-specular);
+  padding: 9px 14px;
+}
+
+.mini-player img {
+  border-radius: 12px;
+}
+
+/* iOS Sheet Grabber on Modals */
+.modal-card {
+  border-radius: 30px;
+  background: rgba(26, 26, 34, 0.90);
+  backdrop-filter: saturate(190%) blur(36px);
+  -webkit-backdrop-filter: saturate(190%) blur(36px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), var(--ios-specular);
+  padding-top: 14px;
+}
+
+.modal-card::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  margin: 0 auto 6px;
+  flex-shrink: 0;
+}
+
+.modal-btn {
+  border-radius: 14px;
+}
+
+.modal-btn.primary {
+  background: linear-gradient(135deg, #fa2d48, #e01f3d);
+  box-shadow: 0 8px 22px rgba(250, 45, 72, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Floating Pill Watermark */
+.watermark {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: var(--ios-specular), 0 8px 22px rgba(0, 0, 0, 0.26);
+}
+
+/* =====================================================================
+   PURE FULLSCREEN MODE (Press F) — Clean song view with cover, title,
+   equalizer, progress bar, Prev/Play/Next, and lyrics ONLY!
+   ===================================================================== */
+body.pure-fullscreen .sidebar,
+body.pure-fullscreen .inspector,
+body.pure-fullscreen .topbar,
+body.pure-fullscreen .mobile-tabbar,
+body.pure-fullscreen .mini-player,
+body.pure-fullscreen .exit-tiktok-btn,
+body.pure-fullscreen .pwa-toast,
+body.pure-fullscreen .watermark {
+  display: none !important;
+}
+
+body.pure-fullscreen .app-shell {
+  display: grid !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  grid-template-columns: 1fr !important;
+}
+
+body.pure-fullscreen .now-playing-view {
+  padding: 36px 5vw !important;
+}
+
+body.pure-fullscreen .player-container {
+  max-width: 1580px;
+  gap: 72px;
+}
+
+body.pure-fullscreen .lyric-line {
+  font-size: clamp(32px, 4.1vw, 60px);
+}
+
+/* =====================================================================
+   LYRICS-ONLY MODE (Button or Press L) — Only floating lyrics centered
+   Works standalone AND combined with Pure Fullscreen (F + L)!
+   ===================================================================== */
+body.lyrics-only .player-left {
+  display: none !important;
+}
+
+body.lyrics-only .player-container {
+  justify-content: center !important;
+  max-width: 1180px !important;
+  gap: 0 !important;
+}
+
+body.lyrics-only .lyrics-container {
+  width: 100%;
+  align-items: center;
+  text-align: center;
+  padding: 36vh 24px;
+  gap: 50px;
+}
+
+body.lyrics-only .lyric-line {
+  transform-origin: center center !important;
+  text-align: center;
+  font-size: clamp(34px, 4.6vw, 66px);
+  max-width: 1040px;
+}
+
+/* Also hide studio sidebars/buttons when Lyrics-Only is active so screen stays pure */
+body.lyrics-only:not(.pure-fullscreen) .sidebar,
+body.lyrics-only:not(.pure-fullscreen) .inspector,
+body.lyrics-only:not(.pure-fullscreen) .topbar,
+body.lyrics-only:not(.pure-fullscreen) .mobile-tabbar,
+body.lyrics-only:not(.pure-fullscreen) .mini-player,
+body.lyrics-only:not(.pure-fullscreen) .watermark {
+  display: none !important;
+}
+
+body.lyrics-only:not(.pure-fullscreen) .app-shell {
+  display: grid !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  grid-template-columns: 1fr !important;
+}
+
+body.lyrics-only:not(.pure-fullscreen) .exit-tiktok-btn {
+  display: block;
+}
+
+@media (max-width: 860px) {
+  body.lyrics-only .lyric-line {
+    font-size: clamp(28px, 7.6vw, 40px);
+  }
+  body.lyrics-only .lyrics-container {
+    padding: 30vh 16px;
+    gap: 34px;
+  }
+}
+
+/* =====================================================================
+   MOBILE iOS LIQUID GLASS FLOATING TAB CAPSULE (60 FPS safe)
+   ===================================================================== */
+@media (max-width: 860px) {
+  .app-shell,
+  body.inspector-closed .app-shell,
+  body.panel-hidden .app-shell {
+    padding: 0;
+    gap: 0;
+    grid-template-columns: 1fr;
+  }
+
+  .inspector {
+    border-radius: 28px;
+    background: rgba(20, 20, 28, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-tabbar {
+    left: 14px;
+    right: 14px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    border-radius: 30px;
+    background: rgba(26, 26, 34, 0.84);
+    backdrop-filter: saturate(170%) blur(18px);
+    -webkit-backdrop-filter: saturate(170%) blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), var(--ios-specular);
+    padding: 7px 8px;
+  }
+
+  .mob-tab {
+    border-radius: 22px;
+    padding: 6px 4px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .mob-tab.active {
+    background: rgba(250, 45, 72, 0.18);
+    color: #fff;
+  }
+
+  .mini-player {
+    left: 14px;
+    right: 14px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .now-playing-view {
+    padding: calc(58px + env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .disk-container {
+    border-radius: 18px;
+    transform: scale(1);
+  }
+  .disk-container .cover-art {
+    border-radius: 18px;
+  }
+
+  .modal-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(22, 22, 30, 0.97);
+  }
+}

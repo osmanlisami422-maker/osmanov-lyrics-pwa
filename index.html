@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070709">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="Osmanov Lyrics Studio — Apple Music üslubundan üstün fluid mesh pleyer, daimi kitabxana, söz redaktoru və AI avto-sinxron.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Osmanov Lyrics">
+  <title>Osmanov Lyrics Studio</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Bebas+Neue&family=Playfair+Display:wght@700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./ios-theme.css">
+</head>
+<body>
+
+  <!-- Background Fluid Mesh & Video -->
+  <div class="bg-container">
+    <video id="bgVideo" class="bg-video" autoplay muted loop playsinline></video>
+    <div id="bgLayer1" class="bg-layer bg-layer-1"></div>
+    <div id="bgLayer2" class="bg-layer bg-layer-2"></div>
+  </div>
+  <div class="bg-overlay"></div>
+  <canvas id="atmosphereCanvas"></canvas>
+  <div id="lightningFlash"></div>
+
+  <!-- Exit TikTok / Video Recording Mode -->
+  <button class="exit-tiktok-btn" id="exitTiktokBtn">✖ Çıxış</button>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+
+    <!-- LEFT SIDEBAR (Desktop) -->
+    <aside class="sidebar" aria-label="Əsas naviqasiya">
+      <div class="brand-row">
+        <img src="./icons/icon-192.png" alt="Osmanov Lyrics">
+        <div>
+          <div class="brand-title">Osmanov Lyrics</div>
+          <div class="brand-sub">Studio Player</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-btn active" id="navNowPlaying" data-view="now-playing">
+          <span class="nav-icon">🎵</span> İndi Oxuyur
+        </button>
+        <button class="nav-btn" id="navLibrary" data-view="library">
+          <span class="nav-icon">📚</span> Kitabxana
+          <span class="nav-badge" id="libraryCountBadge">0</span>
+        </button>
+      </div>
+
+      <div class="nav-section-label">Alətlər</div>
+      <div class="nav-group">
+        <button class="nav-btn" id="navWriteLyrics">
+          <span class="nav-icon">✍️</span> Söz Yaz / Redaktə
+        </button>
+        <button class="nav-btn" id="navAutoSync">
+          <span class="nav-icon">✨</span> Avto-Sinxron AI
+        </button>
+        <button class="nav-btn" id="navSaveTrack">
+          <span class="nav-icon">💾</span> Kitabxanaya Saxla
+        </button>
+        <button class="nav-btn" id="navToggleInspector">
+          <span class="nav-icon">🎛️</span> Studiya Paneli
+        </button>
+      </div>
+
+      <div class="nav-section-label">Kolleksiyalar</div>
+      <div class="sidebar-collections" id="sidebarCollections"></div>
+
+      <div class="server-card" id="sidebarServerCard" title="Server və AI bağlantısını yenidən yoxla">
+        <div class="server-card-row">
+          <span class="status-dot" id="sidebarServerDot"></span>
+          <span id="sidebarServerTitle">Server yoxlanılır...</span>
+        </div>
+        <div class="server-card-sub" id="sidebarServerSub">Yeniləmək üçün klikləyin</div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE -->
+    <main class="main-stage">
+      <!-- Top Floating Bar -->
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="chip-btn server-pill hide-when-clean" id="topServerPill" title="Server və AI bağlantısını yenidən yoxla">
+            <span class="status-dot" id="topServerDot"></span>
+            <span id="topServerText">AI...</span>
+          </button>
+        </div>
+        <div class="topbar-right">
+          <button class="chip-btn save-btn hide-when-clean" id="topSaveBtn" title="Bu mahnını daimi kitabxanaya saxla">💾 Saxla</button>
+          <button class="chip-btn hide-when-clean" id="openLyricsEditorTopBtn" title="Sözləri faylsız birbaşa yaz">✍️ Söz Yaz</button>
+          <button class="chip-btn accent install-app-btn hide-when-clean" id="installAppBtn" title="Bu pleyeri tətbiq kimi quraşdır">📲 Quraşdır</button>
+          <button class="chip-btn" id="togglePanelBtn" title="Bütün panelləri gizlət / göstər">⚙️ İdarəetmə</button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: NOW PLAYING -->
+      <section class="view-pane now-playing-view active" id="viewNowPlaying">
+        <div class="player-container">
+          <div class="player-left">
+            <div class="disk-container" id="diskContainer">
+              <img id="coverArt" class="cover-art" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20520%20520%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23241338%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%23141418%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%231f1021%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22520%22%20height%3D%22520%22%20fill%3D%22url(%23g)%22%2F%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%22245%22%20r%3D%22110%22%20fill%3D%22rgba(255%2C255%2C255%2C0.05)%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.12)%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M300%20180l-70%2014c-6%201-11%207-11%2013v74c-5-2-11-3-18-2-16%203-27%2015-25%2027s16%2020%2032%2017c14-2%2025-13%2025-24v-72l56-11v55c-5-2-11-3-18-2-16%203-27%2015-25%2027s16%2020%2032%2017c14-2%2025-13%2025-24V190c0-7-6-12-13-10z%22%20fill%3D%22rgba(255%2C255%2C255%2C0.72)%22%2F%3E%3Ctext%20x%3D%22260%22%20y%3D%22410%22%20text-anchor%3D%22middle%22%20fill%3D%22rgba(255%2C255%2C255%2C0.45)%22%20font-family%3D%22-apple-system%2CSegoe%20UI%2Csans-serif%22%20font-size%3D%2222%22%20letter-spacing%3D%223%22%3ECOVER%20ART%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Cover Art">
+            </div>
+
+            <div class="track-info">
+              <div class="track-title" id="trackTitle" contenteditable="true" spellcheck="false" title="Dəyişmək üçün klikləyin">Mahnı Adı</div>
+              <div class="track-artist" id="trackArtist" contenteditable="true" spellcheck="false" title="Dəyişmək üçün klikləyin">İfaçı Adı</div>
+              <div class="equalizer-bar" id="equalizerBar">
+                <div class="eq-line"></div>
+                <div class="eq-line"></div>
+                <div class="eq-line"></div>
+                <div class="eq-line"></div>
+                <div class="eq-line"></div>
+                <div class="eq-line"></div>
+                <div class="eq-line"></div>
+              </div>
+            </div>
+
+            <div class="audio-controls">
+              <div class="progress-bar-container">
+                <span class="time-stamp" id="currentTime">0:00</span>
+                <input type="range" id="progressBar" class="progress-bar" value="0" min="0" max="100" step="0.1">
+                <span class="time-stamp" id="durationTime">-0:00</span>
+              </div>
+              <div class="buttons-row">
+                <button class="btn-icon" id="btnPrev" title="Əvvəlki" aria-label="Əvvəlki">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/></svg>
+                </button>
+                <button class="btn-icon play-main" id="btnPlay" title="Oxut / Dayandır" aria-label="Oxut / Dayandır">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+                <button class="btn-icon" id="btnNext" title="Növbəti" aria-label="Növbəti">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lyrics-container anim-apple" id="lyricsContainer">
+            <p class="lyric-line active">Mahnı seçin, sözləri yazın və ya Kitabxanadan açın...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: LIBRARY -->
+      <section class="view-pane library-view" id="viewLibrary">
+        <div class="library-header">
+          <div>
+            <h1 class="library-title">Kitabxana</h1>
+            <div class="library-subtitle" id="librarySubtitle">Hazırladığınız mahnılar həmişəlik yaddaşda qalır (çıxış etsəniz də silinmir).</div>
+          </div>
+          <button class="chip-btn save-btn" id="libSaveCurrentBtn">＋ Cari mahnını əlavə et</button>
+        </div>
+
+        <div class="library-toolbar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="librarySearchInput" placeholder="Mahnı, ifaçı, söz və ya kolleksiya axtar...">
+          </div>
+          <button class="chip-btn" id="libRefreshBtn" title="Kitabxananı yenilə">🔄 Yenilə</button>
+        </div>
+
+        <div class="filter-pills" id="libraryFilterPills"></div>
+
+        <div class="library-grid" id="libraryGrid"></div>
+      </section>
+
+      <!-- Persistent Mini-Player when browsing Library -->
+      <div class="mini-player" id="miniPlayer">
+        <img id="miniCover" src="" alt="Cover">
+        <div class="mini-player-meta" id="miniMeta">
+          <div class="mini-player-title" id="miniTitle">Mahnı Adı</div>
+          <div class="mini-player-artist" id="miniArtist">İfaçı Adı</div>
+        </div>
+        <button class="btn-icon" id="miniPrevBtn" aria-label="Əvvəlki">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"/></svg>
+        </button>
+        <button class="btn-icon play-main" id="miniPlayBtn" style="width:40px;height:40px;" aria-label="Oxut / Dayandır">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="btn-icon" id="miniNextBtn" aria-label="Növbəti">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- RIGHT STUDIO INSPECTOR -->
+    <aside class="inspector" id="inspectorPanel" aria-label="Studiya idarəetmə paneli">
+      <div class="inspector-head">
+        <div class="inspector-head-title">🎛️ Studiya</div>
+        <button class="chip-btn" id="closeInspectorBtn" style="padding:4px 9px;font-size:11px;">Bağla</button>
+      </div>
+
+      <!-- Files & AI -->
+      <div class="inspector-section">
+        <div class="inspector-sec-title">Fayllar &amp; AI</div>
+        <div class="studio-grid-2">
+          <label class="studio-btn primary">🎵 Mahnı<input type="file" id="audioInput" accept="audio/*" hidden></label>
+          <label class="studio-btn">🖼 Şəkil<input type="file" id="imageInput" accept="image/*" hidden></label>
+          <label class="studio-btn">🎬 Video Fon<input type="file" id="videoInput" accept="video/*" hidden></label>
+          <label class="studio-btn">🎶 Playlist +<input type="file" id="playlistInput" accept="audio/*" multiple hidden></label>
+          <label class="studio-btn full" style="background:rgba(10,132,255,0.18);border-color:rgba(10,132,255,0.42);color:#9ad0ff;" title="Videonun səsini çıxar, pleyerə yüklə və avtomatik sinxron et">🎬 Videodan Sinxron Et<input type="file" id="videoSyncInput" accept="video/*" hidden></label>
+          <button class="studio-btn" id="openLyricsEditorBarBtn" type="button">✍️ Söz Yaz</button>
+          <label class="studio-btn">📝 .txt/.lrc<input type="file" id="lyricsInput" accept=".txt,.lrc" hidden></label>
+          <button class="studio-btn success full" id="openAutoSyncBarBtn" type="button">✨ Avto-Sinxron AI (Gemini / LRCLIB / Whisper)</button>
+          <button class="studio-btn full" id="inspectorSaveLibBtn" type="button">💾 Kitabxanaya Əlavə Et / Yenilə</button>
+        </div>
+        <span class="sync-status active" id="playlistStatus">Növbə: 0</span>
+      </div>
+
+      <!-- Appearance -->
+      <div class="inspector-section">
+        <div class="inspector-sec-title">Görünüş &amp; Format</div>
+        <div class="studio-field">
+          <span>📐 Format</span>
+          <select id="formatSelect">
+            <option value="free" selected>Sərbəst (16:9)</option>
+            <option value="format-916">9:16 (Reels/TikTok)</option>
+            <option value="format-11">1:1 (Kvadrat)</option>
+            <option value="format-45">4:5 (Instagram)</option>
+          </select>
+        </div>
+        <div class="studio-field">
+          <span>🖼 Üz Qabığı</span>
+          <select id="coverShapeSelect">
+            <option value="square" selected>Kvadrat</option>
+            <option value="vinyl">Vinil Plastinka</option>
+          </select>
+        </div>
+        <div class="studio-field">
+          <span>🌊 Fon Modu</span>
+          <select id="bgModeSelect">
+            <option value="fluid" selected>Akıcı Rənglər</option>
+            <option value="video">Canlı Video</option>
+            <option value="static">Sabit Şəkil</option>
+            <option value="color">Düz Rəng</option>
+          </select>
+        </div>
+        <div class="studio-field">
+          <span>🌈 Hazır Fon</span>
+          <select id="presetSelect">
+            <option value="">— seçin —</option>
+            <option value="preset-sunset">🌅 Sunset</option>
+            <option value="preset-ocean">🌊 Ocean</option>
+            <option value="preset-violet">💜 Violet</option>
+            <option value="preset-forest">🌿 Forest</option>
+            <option value="preset-mono">⚪ Mono</option>
+          </select>
+        </div>
+        <div class="studio-field">
+          <span>✨ Atmosfer</span>
+          <select id="atmosphereSelect">
+            <option value="none" selected>Yoxdur</option>
+            <option value="rain">🌧 Yağış &amp; Şimşək</option>
+            <option value="embers">🔥 Qızılı Köz</option>
+            <option value="stardust">✨ Ulduz Tozu</option>
+          </select>
+        </div>
+        <div class="studio-field">
+          <span>🎨 Fon / Mətn</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="color" id="bgColorPicker" value="#070709" title="Fon rəngi">
+            <input type="color" id="textColorPicker" value="#f5f5f7" title="Mətn rəngi">
+          </div>
+        </div>
+      </div>
+
+      <!-- Lyrics & Manual Sync -->
+      <div class="inspector-section">
+        <div class="inspector-sec-title">Sözlər &amp; Sinxron</div>
+        <div class="studio-field">
+          <span>🔤 Şrift</span>
+          <select id="fontSelect">
+            <option value="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" selected>Apple SF Pro</option>
+            <option value="'Montserrat', sans-serif">Montserrat</option>
+            <option value="'Bebas Neue', Impact, sans-serif">Bebas Neue</option>
+            <option value="'Courier New', monospace">Monospace</option>
+            <option value="'Playfair Display', serif">Playfair Display</option>
+            <option value="'Caveat', cursive">Caveat (əl yazısı)</option>
+          </select>
+        </div>
+        <div class="studio-field">
+          <span>🎞 Animasiya</span>
+          <select id="animSelect">
+            <option value="anim-apple" selected>Apple Music</option>
+            <option value="anim-fade">Solma &amp; Sürüşmə</option>
+            <option value="anim-minimal">Minimal</option>
+          </select>
+        </div>
+        <div class="studio-grid-2">
+          <button class="studio-btn primary full" id="btnRecordSync" title="Mahnı oxunduqca bu düyməyə basın">🔴 Vaxtı Qeyd Et</button>
+          <button class="studio-btn full" id="btnToggleSpaceSync" type="button" title="Space düyməsi sinxron yazsın, yoxsa sadəcə Oxut/Dayandır etsin">⎵ Space: Oxut / Dayandır</button>
+          <button class="studio-btn" id="btnShiftMinus">⚡ -0.5s Tez</button>
+          <button class="studio-btn" id="btnShiftPlus">⏳ +0.5s Gec</button>
+          <button class="studio-btn" id="btnResetSync">🔄 Sıfırla</button>
+          <button class="studio-btn" id="btnDownloadLrc">💾 .LRC Yüklə</button>
+        </div>
+        <span class="sync-status" id="syncStatus"></span>
+      </div>
+
+      <!-- Mobile format sliders -->
+      <div class="inspector-section" id="mobileParamsGroup" style="display:none;">
+        <div class="inspector-sec-title">📱 Format Ölçüləri</div>
+        <label class="studio-field"><span>Disk</span><input type="range" id="mobileDiskSize" min="60" max="220" value="104" style="width:58%;"></label>
+        <label class="studio-field"><span>Söz</span><input type="range" id="mobileLyricSize" min="16" max="48" value="28" style="width:58%;"></label>
+      </div>
+
+      <!-- Modes -->
+      <div class="inspector-section">
+        <div class="inspector-sec-title">Rejimlər</div>
+        <button class="studio-btn full" id="btnLyricsOnlyMode" title="Ekranda yalnız sözlər qalsın (Qısayol: L)">🎤 Tək Sözlər Rejimi (L)</button>
+        <button class="studio-btn full" id="btnPureFullscreenMode" title="Cover + sözlər tam ekranda, heç bir düyməsiz (Qısayol: F)">⛶ Tam Ekran — Yalnız Mahnı (F)</button>
+        <button class="studio-btn primary full" id="btnTiktokMode">🎥 Video / Çəkiliş Rejimi (Tam Ekran)</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-tabbar" aria-label="Mobil naviqasiya">
+    <button class="mob-tab active" data-mob="now-playing"><span>🎵</span><span>Pleyer</span></button>
+    <button class="mob-tab" data-mob="library"><span>📚</span><span>Kitabxana</span></button>
+    <button class="mob-tab" data-mob="write"><span>✍️</span><span>Söz Yaz</span></button>
+    <button class="mob-tab" data-mob="ai"><span>✨</span><span>AI Sinxron</span></button>
+    <button class="mob-tab" data-mob="studio"><span>🎛️</span><span>Studiya</span></button>
+  </nav>
+
+  <div class="watermark">osmanov_lyrics</div>
+  <div class="pwa-toast" id="pwaToast" role="status" aria-live="polite"></div>
+
+  <audio id="audioPlayer" crossorigin="anonymous"></audio>
+
+  <!-- MODAL: LYRICS WRITER -->
+  <div class="modal-backdrop" id="lyricsEditorBackdrop" role="dialog" aria-modal="true" aria-labelledby="lyricsEditorTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="lyricsEditorTitle">✍️ Sözləri birbaşa yaz</div>
+      </div>
+      <div class="modal-hint">Hər sətiri yeni sətirdə yazın (fayl lazım deyil). İstəsəniz <code>[00:12.50]</code> kimi LRC vaxtları da yapışdıra bilərsiniz.</div>
+      <textarea class="modal-textarea" id="lyricsEditorTextarea" placeholder="Buraya mahnının sözlərini yazın və ya yapışdırın...&#10;&#10;Gecə düşür şəhərə&#10;Ulduzlar yanır göydə"></textarea>
+      <div class="modal-actions">
+        <button class="modal-btn primary" id="lyricsEditorApplyBtn">✅ Tətbiq Et</button>
+        <button class="modal-btn" id="lyricsEditorAutoSyncBtn">✨ Avto-Sinxron</button>
+        <button class="modal-btn" id="lyricsEditorClearBtn">🧹 Təmizlə</button>
+        <button class="modal-btn" id="lyricsEditorCloseBtn">Bağla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SAVE TO LIBRARY -->
+  <div class="modal-backdrop" id="saveLibraryBackdrop" role="dialog" aria-modal="true" aria-labelledby="saveLibraryTitle">
+    <div class="modal-card compact">
+      <div class="modal-head">
+        <div class="modal-title" id="saveLibraryTitle">💾 Kitabxanaya Saxla</div>
+      </div>
+      <div class="modal-hint">Mahnı, üz qabığı, sinxron sözlər və bütün dizayn ayarlarınız daimi yaddaşda saxlanılacaq — proqramdan çıxsanız da silinməz.</div>
+      <div class="modal-field">
+        <label for="saveTrackTitle">Mahnı Adı</label>
+        <input type="text" id="saveTrackTitle" placeholder="Mahnı Adı">
+      </div>
+      <div class="modal-field">
+        <label for="saveTrackArtist">İfaçı Adı</label>
+        <input type="text" id="saveTrackArtist" placeholder="İfaçı Adı">
+      </div>
+      <div class="modal-field">
+        <label for="saveTrackCollection">Kolleksiya / Qovluq</label>
+        <input type="text" id="saveTrackCollection" list="collectionsDatalist" placeholder="Ümumi, Sevimlilər, TikTok...">
+        <datalist id="collectionsDatalist"></datalist>
+      </div>
+      <label class="modal-check">
+        <input type="checkbox" id="saveTrackFavorite">
+        Sevimlilərə əlavə et ❤️
+      </label>
+      <div class="status-box" id="saveLibraryStatus"></div>
+      <div class="modal-actions">
+        <button class="modal-btn primary" id="confirmSaveLibraryBtn">💾 Saxla</button>
+        <button class="modal-btn" id="saveAsNewLibraryBtn" style="display:none;">➕ Yeni kimi saxla</button>
+        <button class="modal-btn" id="closeSaveLibraryBtn">Bağla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AUTO-SYNC AI -->
+  <div class="modal-backdrop" id="autoSyncBackdrop" role="dialog" aria-modal="true" aria-labelledby="autoSyncTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="autoSyncTitle">✨ Avto-Sinxron AI</div>
+        <button class="chip-btn" id="retrySyncStatusBtn" style="padding:5px 10px;font-size:11.5px;">🔄 Yenidən yoxla</button>
+      </div>
+      <div class="modal-hint" id="autoSyncAudioInfo">Mahnı (audio) seçin. Server aktivdirsə Gemini AI, LRCLIB və ya lokal Whisper DP işləyəcək.</div>
+      <label class="modal-btn" style="text-align:center;flex:none;background:rgba(10,132,255,0.16);border-color:rgba(10,132,255,0.4);color:#9ad0ff;">🎬 Videodan səs çıxar və sinxron et<input type="file" id="videoSyncModalInput" accept="video/*" hidden></label>
+      <div class="status-box" id="serverOfflineBanner"></div>
+      <div class="modal-row">
+        <div class="modal-field">
+          <label for="autoSyncTrackInput">Mahnı Adı</label>
+          <input type="text" id="autoSyncTrackInput" placeholder="Məs. Gecə">
+        </div>
+        <div class="modal-field">
+          <label for="autoSyncArtistInput">İfaçı Adı</label>
+          <input type="text" id="autoSyncArtistInput" placeholder="Məs. Röya">
+        </div>
+      </div>
+      <div class="modal-row">
+        <div class="modal-field">
+          <label for="autoSyncLangSelect">AI Dil</label>
+          <select id="autoSyncLangSelect">
+            <option value="auto" selected>Avtomatik</option>
+            <option value="az">Azərbaycan (az)</option>
+            <option value="tr">Türk (tr)</option>
+            <option value="en">İngilis (en)</option>
+            <option value="ru">Rus (ru)</option>
+            <option value="fa">Fars (fa)</option>
+            <option value="ar">Ərəb (ar)</option>
+            <option value="de">Alman (de)</option>
+            <option value="fr">Fransız (fr)</option>
+            <option value="es">İspan (es)</option>
+            <option value="it">İtalyan (it)</option>
+            <option value="uz">Özbək (uz)</option>
+            <option value="kk">Qazax (kk)</option>
+            <option value="hi">Hind (hi)</option>
+            <option value="ko">Koreya (ko)</option>
+            <option value="ja">Yapon (ja)</option>
+          </select>
+        </div>
+        <div class="modal-field">
+          <label for="autoSyncModelSelect">Whisper Model</label>
+          <select id="autoSyncModelSelect">
+            <option value="base" selected>Sürətli (base)</option>
+            <option value="medium">Dəqiq (medium)</option>
+          </select>
+        </div>
+      </div>
+      <label class="modal-check">
+        <input type="checkbox" id="autoSyncUseExistingLyrics">
+        Mövcud yazdığım sözləri səslə uyğunlaşdır (yoxdursa AI özü çıxaracaq)
+      </label>
+      <div class="modal-hint" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span id="geminiBadgeText">Server və AI yoxlanılır...</span>
+        <button type="button" class="chip-btn" id="toggleGeminiKeyBtn" style="display:none;padding:4px 9px;font-size:11.5px;">🔑 Açar quraşdır</button>
+      </div>
+      <div class="key-box" id="geminiKeyBox">
+        <div class="modal-hint">API açarı yalnız kompüterinizdəki <code>.env</code> faylında saxlanılır (Wi-Fi cihazlarına görünmür).</div>
+        <div class="modal-row">
+          <input type="password" id="geminiKeyInput" placeholder="AIza..." autocomplete="off" style="flex:1;min-width:140px;background:rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.16);border-radius:10px;color:#fff;padding:8px 10px;font-size:14px;outline:none;">
+          <button type="button" class="modal-btn" id="saveGeminiKeyBtn" style="flex:0 0 auto;min-width:auto;padding:8px 12px;">Saxla</button>
+          <button type="button" class="modal-btn" id="clearGeminiKeyBtn" style="flex:0 0 auto;min-width:auto;padding:8px 10px;">Sil</button>
+        </div>
+      </div>
+      <div class="status-box" id="autoSyncStatus"></div>
+      <div class="cand-list" id="autoSyncCandidates"></div>
+      <div class="modal-actions">
+        <button class="modal-btn primary" id="autoSyncHybridBtn">⚡ Ağıllı Avto</button>
+        <button class="modal-btn" id="autoSyncGeminiBtn">✨ Gemini AI</button>
+        <button class="modal-btn" id="autoSyncWhisperOnlyBtn">🤖 Whisper DP</button>
+        <button class="modal-btn" id="autoSyncCloseBtn">Bağla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PWA INSTALL GUIDE -->
+  <div class="modal-backdrop" id="installModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card compact">
+      <div class="install-modal-header">
+        <img src="./icons/icon-192.png" alt="Osmanov Lyrics icon">
+        <div>
+          <div class="modal-title" id="installModalTitle">Tətbiq kimi quraşdır</div>
+          <div class="modal-hint" id="installModalSub">Android &amp; iOS</div>
+        </div>
+      </div>
+      <div class="status-box warn" id="installHttpsNote"></div>
+      <ol class="install-steps" id="installStepsList"></ol>
+      <button class="modal-btn" id="installModalClose">Bağla</button>
+    </div>
+  </div>
+
+  <script src="./library.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
